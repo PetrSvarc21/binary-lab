@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BINARY LAB · Dvojková soustava</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142137;--line:#3a526a;--ink:#f1f5f9;--muted:#b3c5d8;--teal:#51ebd8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Aptos,system-ui,sans-serif}
+header,main{max-width:1080px;margin:auto;padding:24px clamp(14px,4vw,36px)}header{border-top:5px solid var(--teal);padding-bottom:0}h1{font-size:clamp(2.5rem,9vw,5rem);line-height:1;margin:0}h1 span,.accent{color:var(--teal)}header p,p{color:var(--muted)}nav,.actions{display:flex;flex-wrap:wrap;gap:8px}nav{margin-top:24px}button,input,select{font:inherit;color:inherit;background:#101b2c;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 13px}button{cursor:pointer}button[aria-pressed=true],button.primary{background:#123e44;border-color:var(--teal);color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:3px}section{border:1px solid var(--line);background:var(--panel);padding:clamp(14px,4vw,30px);border-radius:16px}h2{margin:0;font-size:clamp(1.35rem,4vw,2rem)}.bits{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:4px;margin:18px 0}.bit{padding:4px 0;min-width:0;font-size:clamp(1rem,4vw,2rem);font-weight:bold}.bit small{display:block;color:var(--muted);font-size:clamp(.65rem,2vw,.9rem);font-weight:normal}.result{overflow-wrap:anywhere;font-weight:bold;margin:16px 0;color:var(--teal);font-size:clamp(1.15rem,4vw,1.8rem)}label{display:block;margin:10px 0}input:not([type=range]){display:block;width:min(100%,26rem)}input[type=range]{width:min(100%,30rem)}form .actions{margin-top:12px}.feedback{min-height:1.6em}.error{color:#ffb5be}.ok{color:var(--teal)}table{border-collapse:collapse;width:min(100%,35rem)}th,td{text-align:left;padding:7px;border-bottom:1px solid var(--line)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips code{padding:4px 7px;background:#0b1220;border-radius:4px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>BINARY <span>LAB</span></h1><p>Kódování čísel v dvojkové soustavě · Informatika · Sekunda</p>
+<nav aria-label="Moduly">
+<button type="button" data-tab="switch" aria-pressed="true">Přepínače</button>
+<button type="button" data-tab="convert" aria-pressed="false">Převodník</button>
+<button type="button" data-tab="steps" aria-pressed="false">Postup převodu</button>
+<button type="button" data-tab="explore" aria-pressed="false">Kombinace bitů</button>
+<button type="button" data-tab="challenge" aria-pressed="false">Binární výzva</button>
+<button type="button" data-tab="quiz" aria-pressed="false">Kvíz</button>
+</nav></header>
+<main>
+<section id="switch"><h2>Binární přepínače</h2><p>Přepni nulu na jedničku a sleduj, o kolik se změní desítková hodnota. Zkus sestavit 42 dvěma způsoby: od nuly a od maxima.</p>
+<div id="switch-bits" class="bits"></div><div id="switch-result" class="result" aria-live="polite"></div>
+<div class="actions"><button id="zero">Vynulovat</button><button id="max">Nastavit maximum</button></div></section>
+
+<section id="convert" hidden><h2>Binární převodník</h2><p>Převáděj hodnoty od 0 do 255. Dvojkový zápis může mít až osm číslic, včetně úvodních nul.</p>
+<form id="convert-form"><label>Směr převodu<br><select id="direction"><option value="10">Desítková → dvojková</option><option value="2">Dvojková → desítková</option></select></label>
+<label>Vstupní číslo<input id="convert-input" inputmode="numeric" autocomplete="off" maxlength="24"></label>
+<div class="actions"><button class="primary">Převést</button><button type="reset">Vymazat</button></div></form>
+<div id="convert-result" class="result" aria-live="polite"></div></section>
+
+<section id="steps" hidden><h2>Převod dělením dvěma</h2><p>Zadej desítkové číslo. V každém kroku vydělíme číslo dvěma a zapíšeme celočíselný podíl a zbytek.</p>
+<form id="steps-form"><label>Desítkové číslo 0–255<input id="steps-input" inputmode="numeric" maxlength="12" value="13"></label><button class="primary">Začít převod</button></form>
+<div id="steps-output" hidden>
+<table><thead><tr><th>Dělenec</th><th>Podíl</th><th>Zbytek</th></tr></thead><tbody id="steps-rows"></tbody></table>
+<p id="steps-result" class="result" aria-live="polite"></p><button id="next-step">Ukázat další krok</button>
+</div><p id="steps-error" class="error" role="status"></p></section>
+
+<section id="explore" hidden><h2>Kolik hodnot se vejde do bitů?</h2>
+<p>Změň počet bitů. U každého bitu vybíráš ze dvou stavů, takže každý další bit počet kombinací zdvojnásobí.</p>
+<label for="bit-count">Počet bitů: <strong id="bit-label">4</strong></label><input id="bit-count" type="range" min="1" max="8" value="4">
+<div id="explore-result" class="result" aria-live="polite"></div>
+<details><summary>Ukázat dvojkové kombinace</summary><div id="combinations" class="chips"></div></details></section>
+
+<section id="challenge" hidden><h2>Binární výzva</h2><p>Sestav požadované číslo z dostupných bitů.</p>
+<label>Obtížnost<br><select id="level"><option value="4">4 bity · 0–15</option><option value="6">6 bitů · 0–63</option><option value="8">8 bitů · 0–255</option></select></label>
+<div id="target" class="result" aria-live="polite"></div><div id="challenge-bits" class="bits"></div>
+<div class="actions"><button id="check" class="primary">Ověřit zápis</button><button id="hint">Nápověda</button><button id="new-task">Nová úloha</button><button id="reset-score">Vynulovat skóre</button></div>
+<p id="challenge-feedback" class="feedback" role="status"></p><p id="score" role="status">Vyřešeno: 0</p></section>
+
+<section id="quiz" hidden><h2>Krátký kvíz</h2><p id="quiz-count"></p><h3 id="quiz-question" tabindex="-1"></h3>
+<div id="quiz-options" class="actions"></div><p id="quiz-feedback" class="feedback" role="status"></p>
+<div class="actions"><button id="quiz-next" hidden class="primary">Další otázka</button><button id="quiz-reset">Začít znovu</button></div></section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+for (const tab of document.querySelectorAll('nav button')) {
+  tab.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('nav button')) {
+      const current = other === tab;
+      other.setAttribute('aria-pressed', String(current));
+      byId(other.dataset.tab).hidden = !current;
+    }
+  });
+}
+const binary = (value, width = 1) => value.toString(2).padStart(width, '0');
+function sumText(value, width = 8) {
+  const values = Array.from({length: width}, (_, index) => 2 ** (width - index - 1));
+  return values.filter(weight => value & weight).join(' + ') || '0';
+}
+function bitBoard(element, count, value, onChange) {
+  element.replaceChildren();
+  element.style.setProperty('--count', count);
+  for (let index = count - 1; index >= 0; index--) {
+    const weight = 2 ** index;
+    const button = document.createElement('button');
+    const caption = document.createElement('small');
+    const digit = document.createTextNode('');
+    caption.textContent = weight;
+    button.className = 'bit';
+    button.append(caption, digit);
+    const refresh = () => {
+      const on = Boolean(value & weight);
+      digit.data = on ? '1' : '0';
+      button.setAttribute('aria-pressed', String(on));
+      button.setAttribute('aria-label', 'Bit s hodnotou ' + weight + ': ' + digit.data);
+    };
+    button.addEventListener('click', () => {
+      value ^= weight;
+      for (const item of element.children) item.refreshBit();
+      onChange(value);
+    });
+    button.refreshBit = refresh;
+    refresh();
+    element.append(button);
+  }
+  onChange(value);
+}
+function setSwitch(value) {
+  bitBoard(byId('switch-bits'), 8, value, current => {
+    byId('switch-result').textContent = binary(current, 8) + '₂ = ' + current + '₁₀ · ' + sumText(current);
+  });
+}
+setSwitch(42);
+byId('zero').onclick = () => setSwitch(0);
+byId('max').onclick = () => setSwitch(255);
+
+function readNumber(text, radix) {
+  const clean = text.trim();
+  if (radix === 2) return /^[01]{1,8}$/.test(clean) ? Number.parseInt(clean, 2) : null;
+  return /^\d+$/.test(clean) && Number(clean) <= 255 ? Number(clean) : null;
+}
+function convert() {
+  const radix = Number(byId('direction').value);
+  const input = byId('convert-input').value;
+  const value = readNumber(input, radix);
+  const output = byId('convert-result');
+  output.classList.toggle('error', value === null && input.trim() !== '');
+  if (!input.trim()) output.textContent = '';
+  else if (value === null) output.textContent = radix === 2 ? 'Zadej 1 až 8 číslic 0 nebo 1.' : 'Zadej celé číslo od 0 do 255.';
+  else output.textContent = radix === 2
+    ? input.trim() + '₂ = ' + value + '₁₀ · ' + sumText(value)
+    : value + '₁₀ = ' + binary(value) + '₂ · Osmibitově: ' + binary(value, 8);
+}
+byId('convert-form').onsubmit = event => { event.preventDefault(); convert(); };
+byId('convert-form').onreset = () => { byId('convert-result').textContent = ''; byId('convert-result').classList.remove('error'); };
+byId('direction').onchange = () => { byId('convert-input').value = ''; convert(); };
+
+let dividend = 0;
+let original = 0;
+let remainders = [];
+function nextDivision() {
+  const remainder = dividend % 2;
+  const quotient = Math.floor(dividend / 2);
+  const row = byId('steps-rows').insertRow();
+  for (const value of [dividend, quotient, remainder]) row.insertCell().textContent = value;
+  remainders.push(remainder);
+  dividend = quotient;
+  byId('next-step').hidden = quotient === 0;
+  byId('steps-result').textContent = quotient === 0
+    ? 'Zbytky od posledního k prvnímu: ' + original + '₁₀ = ' + remainders.slice().reverse().join('') + '₂'
+    : 'Zbytky zatím: ' + remainders.join(', ');
+}
+byId('steps-form').onsubmit = event => {
+  event.preventDefault();
+  const number = readNumber(byId('steps-input').value, 10);
+  byId('steps-error').textContent = number === null ? 'Zadej celé číslo od 0 do 255.' : '';
+  byId('steps-output').hidden = number === null;
+  if (number === null) return;
+  original = dividend = number;
+  remainders = [];
+  byId('steps-rows').replaceChildren();
+  if (number === 0) {
+    byId('steps-result').textContent = 'Nula se zapisuje přímo: 0₁₀ = 0₂.';
+    byId('next-step').hidden = true;
+    return;
+  }
+  nextDivision();
+};
+byId('next-step').onclick = nextDivision;
+
+function explore() {
+  const count = Number(byId('bit-count').value);
+  const total = 2 ** count;
+  byId('bit-label').textContent = count;
+  byId('explore-result').textContent = 'Kombinací: ' + total + ' · Hodnoty od 0 do ' + (total - 1);
+  byId('combinations').replaceChildren(...Array.from({length: total}, (_, index) => {
+    const item = document.createElement('code');
+    item.textContent = binary(index, count);
+    return item;
+  }));
+}
+byId('bit-count').oninput = explore;
+explore();
+
+let target, current, previousLevel, solved, score = 0;
+function newChallenge() {
+  const width = Number(byId('level').value);
+  const total = 2 ** width;
+  target = previousLevel === width ? (target + 1 + Math.floor(Math.random() * (total - 1))) % total : Math.floor(Math.random() * total);
+  previousLevel = width;
+  solved = false;
+  byId('target').textContent = 'Sestav ' + target + '₁₀';
+  byId('challenge-feedback').textContent = '';
+  bitBoard(byId('challenge-bits'), width, 0, value => {
+    current = value;
+    byId('challenge-feedback').textContent = '';
+  });
+}
+function challengeMessage(message, correct) {
+  const feedback = byId('challenge-feedback');
+  feedback.textContent = message;
+  feedback.className = 'feedback ' + (correct ? 'ok' : '');
+}
+byId('check').onclick = () => {
+  if (current !== target) {
+    challengeMessage('Tvůj zápis má hodnotu ' + current + '. Zkus ji ' + (current < target ? 'zvýšit.' : 'snížit.'), false);
+    return;
+  }
+  if (!solved) score++;
+  solved = true;
+  byId('score').textContent = 'Vyřešeno: ' + score;
+  challengeMessage('Správně! ' + binary(current, previousLevel) + '₂ = ' + target + '₁₀.', true);
+};
+byId('hint').onclick = () => challengeMessage(target === 0 ? 'Pro nulu nech všechny bity vypnuté.' : 'Začni největší hodnotou pozice, která nepřekročí ' + target + '.', false);
+byId('new-task').onclick = newChallenge;
+byId('level').onchange = newChallenge;
+byId('reset-score').onclick = () => {
+  score = 0;
+  byId('score').textContent = 'Vyřešeno: 0';
+  newChallenge();
+};
+newChallenge();
+
+const questions = [
+  ['Jakou hodnotu má pozice třetí zprava?', ['2', '4', '8'], 1, 'Zprava následují hodnoty 1, 2 a 4.'],
+  ['Kolik je 101101₂ v desítkové soustavě?', ['45', '41', '53'], 0, '32 + 8 + 4 + 1 = 45.'],
+  ['Který osmibitový zápis označuje číslo 37?', ['00100011', '00010101', '00100101'], 2, '37 = 32 + 4 + 1.'],
+  ['Kolik různých kombinací mají čtyři bity?', ['15', '16', '32'], 1, 'Dva stavy na každé pozici dávají 2⁴ = 16.'],
+  ['Jaká je nejvyšší hodnota osmi bitů bez znaménka?', ['127', '256', '255'], 2, '256 kombinací zahrnuje i nulu. Nejvyšší hodnota je 255.'],
+  ['V jakém pořadí čteme zbytky při převodu dělením dvěma?', ['Od posledního k prvnímu', 'Od prvního k poslednímu', 'Od nejmenšího k největšímu'], 0, 'První zbytek odpovídá nejpravějšímu bitu.']
+];
+let quizIndex = 0;
+let quizScore = 0;
+function showQuestion(focus = false) {
+  const title = byId('quiz-question');
+  const options = byId('quiz-options');
+  const next = byId('quiz-next');
+  const feedback = byId('quiz-feedback');
+  options.replaceChildren();
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  next.hidden = true;
+  if (quizIndex === questions.length) {
+    byId('quiz-count').textContent = 'Výsledek';
+    title.textContent = quizScore + ' z ' + questions.length;
+  } else {
+    const [question, answers, correct, explanation] = questions[quizIndex];
+    byId('quiz-count').textContent = 'Otázka ' + (quizIndex + 1) + ' z ' + questions.length;
+    title.textContent = question;
+    answers.forEach((answer, index) => {
+      const button = document.createElement('button');
+      button.textContent = answer;
+      button.onclick = () => {
+        for (const option of options.children) option.disabled = true;
+        const ok = index === correct;
+        if (ok) quizScore++;
+        feedback.className = 'feedback ' + (ok ? 'ok' : 'error');
+        feedback.textContent = (ok ? 'Správně. ' : 'Správná odpověď: ' + answers[correct] + '. ') + explanation;
+        next.textContent = quizIndex + 1 === questions.length ? 'Zobrazit výsledek' : 'Další otázka';
+        next.hidden = false;
+        next.focus();
+      };
+      options.append(button);
+    });
+  }
+  if (focus) title.focus();
+}
+byId('quiz-next').onclick = () => { quizIndex++; showQuestion(true); };
+byId('quiz-reset').onclick = () => { quizIndex = quizScore = 0; showQuestion(true); };
+showQuestion();
+</script>
+</body>
+</html>
